@@ -1,0 +1,40 @@
+name: Daily heartbeat
+
+# Keeps repository activity alive every day. Appends one dated line to
+# .github/HEARTBEAT.md (an orphan file the app never reads) and pushes
+# it with the owner's git identity so contribution activity is recorded.
+on:
+  schedule:
+    - cron: "45 4 * * *" # 04:45 UTC = 10:15 IST — same calendar date either way
+  workflow_dispatch: # manual trigger (used once to verify the run)
+
+permissions:
+  contents: write
+
+# Never run two heartbeats at once (e.g. manual + scheduled).
+concurrency:
+  group: daily-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so push never hits a shallow-update error
+
+      - name: Append heartbeat and push
+        run: |
+          set -e
+          git config user.name "MANAS RAKHOLIA"
+          git config user.email "rakholiamanas7@gmail.com"
+          echo "$(date -u +%Y-%m-%d) — daily heartbeat" >> .github/HEARTBEAT.md
+          git add .github/HEARTBEAT.md
+          if git diff --cached --quiet; then
+            echo "Heartbeat already recorded today — nothing to push."
+          else
+            git commit -m "chore: daily heartbeat (automated)"
+            git pull --rebase origin main
+            git push origin main
+          fi
