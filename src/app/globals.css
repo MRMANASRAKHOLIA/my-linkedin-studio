@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: the theme toggle flips `.dark` on <html>, so the
+   `dark:` variant must follow the class — not the OS media query. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Colors — values must be complete CSS colors (hsl(...)): bare triplets
+     like "0 0% 100%" are invalid and silently render as transparent. */
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(10 10% 12%);
+
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(10 10% 12%);
+
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(10 10% 12%);
+
+  --color-primary: hsl(221 83% 53%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-hover: hsl(221 83% 45%);
+
+  --color-secondary: hsl(210 40% 96.1%);
+  --color-secondary-foreground: hsl(10 10% 12%);
+
+  --color-muted: hsl(210 40% 96.1%);
+  --color-muted-foreground: hsl(215.4 16.3% 46.9%);
+
+  --color-accent: hsl(210 40% 96.1%);
+  --color-accent-foreground: hsl(10 10% 12%);
+
+  --color-destructive: hsl(0 84.2% 60.2%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+
+  --color-border: hsl(214.3 31.8% 91.4%);
+  --color-input: hsl(214.3 31.8% 91.4%);
+  --color-ring: hsl(221 83% 53%);
+
+  /* Radius — `--radius-medium` powers the `rounded-medium` utility used on
+     buttons/badges/chips (it was undefined, so those rendered square). */
+  --radius: 0.625rem;
+  --radius-medium: var(--radius);
+
+  /* Fonts (use system/inter via class; kept here for CSS var hooks) */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Dark theme overrides (class-based — set on <html> by next-themes) */
+.dark {
+  color-scheme: dark;
+
+  --color-background: hsl(15 20% 8%);
+  --color-foreground: hsl(40 20% 95%);
+
+  --color-card: hsl(15 20% 8%);
+  --color-card-foreground: hsl(40 20% 95%);
+
+  --color-popover: hsl(15 20% 8%);
+  --color-popover-foreground: hsl(40 20% 95%);
+
+  --color-primary: hsl(221 83% 55%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-hover: hsl(221 83% 50%);
+  /* Primary blue used AS text on dark surfaces: the button-background
+     shade above is too dark for WCAG AA text contrast on dark, so text
+     usage retargets to this lighter shade (see .dark .text-primary). */
+  --primary-text: hsl(217 91% 70%);
+
+  --color-secondary: hsl(215 28% 14.9%);
+  --color-secondary-foreground: hsl(40 20% 95%);
+
+  --color-muted: hsl(215 28% 14.9%);
+  --color-muted-foreground: hsl(215 20% 65%);
+
+  --color-accent: hsl(215 28% 14.9%);
+  --color-accent-foreground: hsl(40 20% 95%);
+
+  --color-destructive: hsl(0 72% 65%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+
+  --color-border: hsl(215 28% 18%);
+  --color-input: hsl(215 28% 18%);
+  --color-ring: hsl(221 83% 58%);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Respect the OS "reduce motion" setting: collapse animations/transitions
+   (framer-motion honours this separately via MotionConfig in layout). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dark-mode text contrast: `--color-primary` is tuned so WHITE text on
+   primary backgrounds passes WCAG AA (buttons, badges), which makes it too
+   dark to serve as text on dark surfaces. These unlayered rules retarget
+   every text-primary variant to the lighter `--primary-text` shade while
+   leaving bg-primary / border-primary untouched. */
+.dark .text-primary {
+  color: var(--primary-text);
+}
+.dark .hover\:text-primary:hover {
+  color: var(--primary-text);
+}
+.dark .group:hover .group-hover\:text-primary {
+  color: var(--primary-text);
+}

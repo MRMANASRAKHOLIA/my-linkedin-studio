@@ -1,0 +1,10 @@
+{
+  "$schema": "openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "publish-due-posts": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/publish",
+      "requestMethod": "GET"
+    }
+  }
+}
