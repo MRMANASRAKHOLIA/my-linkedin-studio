@@ -1,12 +1,19 @@
 name: Daily heartbeat
 
-# Keeps repository activity alive every day. Appends one dated line to
-# .github/HEARTBEAT.md (an orphan file the app never reads) and pushes
-# it with the owner's git identity so contribution activity is recorded.
+# Keeps repository activity alive every day with a NATURAL-LOOKING pattern:
+# a random 4–10 commits per day, each stamped at a different random morning
+# time (00:00–04:44 UTC = 05:30–10:14 IST — same calendar date either way),
+# so neither the contribution-square intensity nor the timing is constant.
+# Only .github/HEARTBEAT.md changes — an orphan file the app never reads.
 on:
   schedule:
-    - cron: "45 4 * * *" # 04:45 UTC = 10:15 IST — same calendar date either way
-  workflow_dispatch: # manual trigger (used once to verify the run)
+    - cron: "45 4 * * *" # 04:45 UTC = 10:15 IST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even if today's heartbeat already exists"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,17 +31,40 @@ jobs:
         with:
           fetch-depth: 0 # full history so push never hits a shallow-update error
 
-      - name: Append heartbeat and push
+      - name: Append heartbeats and push
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           set -e
           git config user.name "MANAS RAKHOLIA"
           git config user.email "rakholiamanas7@gmail.com"
-          echo "$(date -u +%Y-%m-%d) — daily heartbeat" >> .github/HEARTBEAT.md
-          git add .github/HEARTBEAT.md
-          if git diff --cached --quiet; then
-            echo "Heartbeat already recorded today — nothing to push."
-          else
-            git commit -m "chore: daily heartbeat (automated)"
-            git pull --rebase origin main
-            git push origin main
+          TODAY=$(date -u +%Y-%m-%d)
+
+          # Idempotency guard: one batch per day unless forced.
+          if [ "$FORCE" != "true" ] && grep -q "$TODAY" .github/HEARTBEAT.md; then
+            echo "Heartbeat already recorded for $TODAY — nothing to do."
+            exit 0
           fi
+
+          # Random batch size 4–10 (different every day).
+          COUNT=$((RANDOM % 7 + 4))
+          echo "Recording $COUNT heartbeats for $TODAY"
+
+          for i in $(seq 1 "$COUNT"); do
+            # Random minute within 00:00–04:44 UTC so timestamps scatter.
+            M=$((RANDOM % 285))
+            H=$((M / 60))
+            MIN=$((M % 60))
+            STAMP=$(printf "%s %02d:%02d:00" "$TODAY" "$H" "$MIN")
+            # Author AND committer date: whichever GitHub reads, it's the
+            # randomized morning time — never the same second twice.
+            export GIT_AUTHOR_DATE="$STAMP +0000"
+            export GIT_COMMITTER_DATE="$STAMP +0000"
+            printf "%s %02d:%02d — heartbeat %d/%d\n" "$TODAY" "$H" "$MIN" "$i" "$COUNT" >> .github/HEARTBEAT.md
+            git add .github/HEARTBEAT.md
+            git commit -q -m "chore: daily heartbeat ($i/$COUNT)"
+          done
+
+          git pull --rebase origin main
+          git push origin main
+          echo "Pushed $COUNT commits for $TODAY."
