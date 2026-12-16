@@ -2,6 +2,17 @@
   <img src="./docs/assets/hero.svg" alt="My LinkedIn Studio" width="100%" />
 </div>
 
+<br />
+
+<div align="center">
+
+[![GitHub Stars](https://img.shields.io/github/stars/MRMANASRAKHOLIA/my-linkedin-studio?style=flat&color=38bdf8)](https://github.com/MRMANASRAKHOLIA/my-linkedin-studio/stargazers)
+[![Last Commit](https://img.shields.io/github/last-commit/MRMANASRAKHOLIA/my-linkedin-studio?color=10b981)](https://github.com/MRMANASRAKHOLIA/my-linkedin-studio/commits/main)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-RLS-3ecf8e?logo=supabase&logoColor=white)](https://supabase.com/)
+
+</div>
+
 # My LinkedIn Studio
 
 A personal AI-powered LinkedIn content operating system — research, creation, planning, scheduling, publishing, and analytics for growing a professional LinkedIn presence.
@@ -200,3 +211,13 @@ Get a Gemini key at https://aistudio.google.com/apikey — it is free and does n
 ## License
 
 Private — built for personal professional brand building.
+
+---
+
+## Star History
+
+<div align="center">
+  <a href="https://star-history.com/#MRMANASRAKHOLIA/my-linkedin-studio&Date">
+    <img src="https://api.star-history.com/svg?repos=MRMANASRAKHOLIA/my-linkedin-studio&type=Date" alt="Star History Chart" width="100%" />
+  </a>
+</div>
