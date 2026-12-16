@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./docs/assets/hero.svg" alt="My LinkedIn Studio" width="100%" />
+</div>
+
 # My LinkedIn Studio
 
 A personal AI-powered LinkedIn content operating system — research, creation, planning, scheduling, publishing, and analytics for growing a professional LinkedIn presence.
